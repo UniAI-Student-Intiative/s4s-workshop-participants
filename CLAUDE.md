@@ -1,0 +1,53 @@
+# CLAUDE.md: S4S MCP Workshop, mcp-agent branch
+
+## The workshop
+
+A 60 minute hands-on workshop about MCP servers for university students, technical and non-technical, in teams of 2 or 3.
+
+Teams get an AI agent that uses two MCP servers: one custom server we write, and one existing server (the official fetch server). The agent needs both to do its job. The custom server starts with weak tool descriptions and no rules, so the agent makes costly mistakes. Teams improve the server (descriptions, error messages, rules in code) and run their agent to see their score go up.
+
+Current theme candidate: customer support for a small e-shop (refunds, lost packages, a courier tracking page). **The theme may change.** Until we decide it, use simple fake data and keep anything theme-specific in data files, not in code.
+
+## This branch
+
+This branch builds the MCP servers and the agent. Scoring, the leaderboard and student setup are built elsewhere, so do not build them here.
+
+## Hard constraints
+
+* **Free for students:** no accounts, no API keys, no payment. The agent is OpenCode with a free model.
+* **Plug and play:** uv for Python. No Node.js, no admin rights.
+* **Works on Windows, macOS and Linux.** Windows is the most likely to break.
+* **Beginner friendly code:** students read it. Short files, plain names, comments on the MCP parts.
+
+## How we work
+
+* Build **brick by brick**. Build only the brick you are asked for, no extras.
+* After each brick: update `PROGRESS.md` (what was built, how to run it), commit, and stop for review.
+* **Verify, do not guess.** Check anything about external tools (MCP SDK, OpenCode, free models, the fetch server, uv) against current docs or by running it.
+
+## The bricks
+
+1. **One MCP server, no AI.** A tiny server with 3 tools on fake data (two read, one action) and `explore.py` to list and call the tools by hand. The action tool writes an audit log line (format below).
+   *Done when:* `uv run explore.py` lists the tools and every call works.
+
+2. **Connect the agent.** OpenCode with a free model uses the brick 1 server. Find the exact config, how to turn off all of OpenCode's built-in tools, and the non-interactive run command. Try 2 or 3 free models.
+   *Done when:* one command sends a question, the agent calls the right tool, and the audit log shows it.
+
+3. **Add the existing MCP server.** Add the official fetch server and a small static page with information the first server does not have. Both share a key, like a join.
+   *Done when:* a question that needs both servers gets answered and the agent clearly calls both.
+
+4. **Rules and editable tool text.** Move descriptions and error messages to `tools.yaml`. Add `rules.py` with empty rule functions the server calls before every action.
+   *Done when:* changing only `tools.yaml` or `rules.py` visibly changes what the agent does.
+
+5. **Theme and scenario.** Write the real data, the policy card, and the tasks with expected answers, including traps.
+   *Done when:* we have reviewed every task and answer together.
+
+## Audit log format
+
+Every call to an action tool, accepted or refused, writes one JSON line to `audit.log`. Scoring is built on this elsewhere, so keep the format stable:
+
+```json
+{"time": "2027-01-20T10:15:03Z", "tool": "issue_refund", "args": {"order_id": 1042, "amount": 35.00}, "accepted": false, "message": "Refused: ..."}
+```
+
+Money is always euros with two decimals. `accepted: false` means the action did not happen.
