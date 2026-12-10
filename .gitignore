@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Workshop
+bin/                      # OpenCode binary, downloaded by setup.py
+.team                     # team token, never commit
+opencode.json             # written by setup.py with absolute paths per laptop
+*.db                      # runtime databases (shop copy, grader scores)
+!**/shop_seed.db          # except the seed data students need
