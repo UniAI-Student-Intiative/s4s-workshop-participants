@@ -1,1 +1,1 @@
-# s4s-mcp-workshop
+# Participant Repo
