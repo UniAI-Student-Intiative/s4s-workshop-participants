@@ -14,7 +14,7 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 
 ## Hard constraints
 
-* **Free for students:** no accounts, no API keys, no payment. The agent is OpenCode with a free model.
+* **Free for students:** no payment. The agent is our own short Python script that calls Gemini 3.5 Flash-Lite through Google's Gemini API. Each team creates its own free Gemini API key from their own Google account. Never commit a key.
 * **Plug and play:** uv for Python. No Node.js, no admin rights.
 * **Works on Windows, macOS and Linux.** Windows is the most likely to break.
 * **Beginner friendly code:** students read it. Short files, plain names, comments on the MCP parts.
@@ -23,14 +23,14 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 
 * Build **brick by brick**. Build only the brick you are asked for, no extras.
 * After each brick: update `PROGRESS.md` (what was built, how to run it), commit, and stop for review.
-* **Verify, do not guess.** Check anything about external tools (MCP SDK, OpenCode, free models, the fetch server, uv) against current docs or by running it.
+* **Verify, do not guess.** Check anything about external tools (MCP SDK, Gemini API, the fetch server, uv) against current docs or by running it.
 
 ## The bricks
 
 1. **One MCP server, no AI.** A tiny server with 3 tools on fake data (two read, one action) and `explore.py` to list and call the tools by hand. The action tool writes an audit log line (format below).
    *Done when:* `uv run explore.py` lists the tools and every call works.
 
-2. **Connect the agent.** OpenCode with a free model uses the brick 1 server. Find the exact config, how to turn off all of OpenCode's built-in tools, and the non-interactive run command. Try 2 or 3 free models.
+2. **Connect the agent.** A short `agent.py` (Gemini API, run with uv) uses the brick 1 server. The only tools it has are the MCP server's tools. Check how many requests one task uses against the free limits.
    *Done when:* one command sends a question, the agent calls the right tool, and the audit log shows it.
 
 3. **Add the existing MCP server.** Add the official fetch server and a small static page with information the first server does not have. Both share a key, like a join.
