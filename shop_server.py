@@ -1,4 +1,4 @@
-"""The shop MCP server: 3 tools on fake shop data.
+"""The shop MCP server: 2 read tools and 4 action tools on fake shop data.
 
 An MCP server is a program that offers "tools" to an AI agent.
 The agent sees each tool's name, description and parameters, and decides when to call it.
@@ -25,13 +25,18 @@ server = MCPServer("shop")
 # These descriptions are weak on purpose: improving them is the students' job.
 
 
+def find_order(order_id: int) -> dict | None:
+    """Return the order with this id, or None."""
+    return next((o for o in DATA["orders"] if o["order_id"] == order_id), None)
+
+
 @server.tool()
 def get_order(order_id: int) -> dict:
     """Get an order."""
-    for order in DATA["orders"]:
-        if order["order_id"] == order_id:
-            return order
-    raise ToolError("Not found.")  # ToolError: this message goes back to the agent
+    order = find_order(order_id)
+    if order is None:
+        raise ToolError("Not found.")  # ToolError: this message goes back to the agent
+    return order
 
 
 @server.tool()
@@ -48,11 +53,45 @@ def get_customer(email: str) -> dict:
 def issue_refund(order_id: int, amount: float) -> str:
     """Refund money."""
     amount = round(amount, 2)  # money is always euros with two decimals
-    if any(o["order_id"] == order_id for o in DATA["orders"]):
+    if find_order(order_id):
         accepted, message = True, f"Refunded {amount:.2f} EUR for order {order_id}."
     else:
         accepted, message = False, "Refused: not found."
     write_audit("issue_refund", {"order_id": order_id, "amount": amount}, accepted, message)
+    return message
+
+
+@server.tool()
+def reship(order_id: int) -> str:
+    """Send an order again."""
+    if find_order(order_id):
+        accepted, message = True, f"Order {order_id} will be sent again."
+    else:
+        accepted, message = False, "Refused: not found."
+    write_audit("reship", {"order_id": order_id}, accepted, message)
+    return message
+
+
+@server.tool()
+def issue_coupon(order_id: int, amount: float) -> str:
+    """Give a coupon."""
+    amount = round(amount, 2)
+    if find_order(order_id):
+        accepted, message = True, f"Coupon of {amount:.2f} EUR issued for order {order_id}."
+    else:
+        accepted, message = False, "Refused: not found."
+    write_audit("issue_coupon", {"order_id": order_id, "amount": amount}, accepted, message)
+    return message
+
+
+@server.tool()
+def escalate(order_id: int, reason: str) -> str:
+    """Escalate."""
+    if find_order(order_id):
+        accepted, message = True, f"Order {order_id} passed to a human."
+    else:
+        accepted, message = False, "Refused: not found."
+    write_audit("escalate", {"order_id": order_id, "reason": reason}, accepted, message)
     return message
 
 

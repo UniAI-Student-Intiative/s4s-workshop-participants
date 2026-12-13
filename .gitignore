@@ -9,3 +9,4 @@ opencode.json
 *.db
 !shop_seed.db
 audit.log
+.env

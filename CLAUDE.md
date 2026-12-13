@@ -41,7 +41,7 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 
 ## The bricks
 
-1. **One MCP server, no AI.** A tiny server with 3 tools on fake data (two read, one action) and `explore.py` to list and call the tools by hand. The action tool writes an audit log line (format below).
+1. **One MCP server, no AI.** A tiny server with 6 tools on fake data (two read, four action: the ones the host `tasks.json` expects) and `explore.py` to list and call the tools by hand. Every action tool writes an audit log line (format below).
    *Done when:* `uv run explore.py` lists the tools and every call works.
 
 2. **Connect the agent.** A short `agent.py` (Gemini API, run with uv) uses the brick 1 server. The only tools it has are the MCP server's tools. It takes the question as a command-line argument (see the contract above). Check how many requests one task uses against the free limits.

@@ -1,8 +1,8 @@
 """Call the shop MCP server by hand, with no AI. This is exactly what an agent does.
 
   uv run explore.py                                  list the tools
-  uv run explore.py get_order order_id=1042          call a tool
-  uv run explore.py issue_refund order_id=1042 amount=10
+  uv run explore.py get_order order_id=1002          call a tool
+  uv run explore.py issue_refund order_id=1002 amount=10
 """
 
 import asyncio

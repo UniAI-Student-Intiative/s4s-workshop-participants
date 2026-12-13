@@ -6,12 +6,13 @@ import urllib.request
 from pathlib import Path
 
 BASE_URL = os.getenv("WORKSHOP_SERVER_URL", "http://localhost:8000").rstrip("/")
-TOKEN_FILE = Path(".team_token.json")
+# Saved next to this script, so it works from any folder.
+TOKEN_FILE = Path(__file__).resolve().parent / ".team_token.json"
 
 
 def main():
     if len(sys.argv) < 2:
-        print('Usage: uv run join.py "Team Name"')
+        print('Usage: uv run client/join.py "Team Name"')
         sys.exit(1)
 
     team_name = " ".join(sys.argv[1:]).strip()
