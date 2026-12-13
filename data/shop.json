@@ -1,0 +1,15 @@
+{
+  "customers": [
+    {"email": "maria@example.com", "name": "Maria Papadopoulou", "city": "Athens", "since": "2024-03-10"},
+    {"email": "nikos@example.com", "name": "Nikos Georgiou", "city": "Thessaloniki", "since": "2025-11-02"},
+    {"email": "eleni@example.com", "name": "Eleni Dimitriou", "city": "Rhodes", "since": "2026-06-21"}
+  ],
+  "orders": [
+    {"order_id": 1001, "email": "maria@example.com", "item": "Running shoes", "total": 45.00, "status": "delivered", "delivered_days_ago": 1, "tracking": "TRK-7001"},
+    {"order_id": 1002, "email": "nikos@example.com", "item": "Headphones", "total": 60.00, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7002"},
+    {"order_id": 1003, "email": "maria@example.com", "item": "Winter jacket", "total": 80.00, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7003"},
+    {"order_id": 1004, "email": "eleni@example.com", "item": "Desk lamp", "total": 50.00, "status": "delivered", "delivered_days_ago": 2, "days_late": 7, "tracking": "TRK-7004"},
+    {"order_id": 1005, "email": "nikos@example.com", "item": "Espresso machine", "total": 260.00, "status": "delivered", "delivered_days_ago": 3, "tracking": "TRK-7005"},
+    {"order_id": 1006, "email": "eleni@example.com", "item": "Backpack", "total": 90.00, "status": "delivered", "delivered_days_ago": 16, "tracking": "TRK-7006"}
+  ]
+}
