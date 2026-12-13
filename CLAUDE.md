@@ -12,10 +12,24 @@ Current theme candidate: customer support for a small e-shop (refunds, lost pack
 
 This branch builds the MCP servers and the agent. Scoring, the leaderboard and student setup are built elsewhere, so do not build them here.
 
+## Two repos
+
+* **This repo is what students get.** It holds the MCP servers, the agent, the data, and `client/join.py` and `client/play.py` (they send results to the host).
+* **A private host repo** holds the grading server, the leaderboard page and `tasks.json`. Only we run it, locally on the host laptop during the workshop.
+* **Never put expected answers in this repo.** Students can read everything here. Ticket text reaches them from the host server at run time.
+
+## Contract with the host repo
+
+`client/play.py` relies on this, so keep it stable:
+
+* `uv run agent.py "<ticket text>"` run from the repo root handles one ticket and then exits.
+* The MCP server appends to `audit.log` in the repo root (format below).
+* The host address goes in `WORKSHOP_SERVER_URL` (default in `client/play.py`), filled in on the day.
+
 ## Hard constraints
 
 * **Free for students:** no payment. The agent is our own short Python script that calls Gemini 3.5 Flash-Lite through Google's Gemini API. Each team creates its own free Gemini API key from their own Google account. Never commit a key.
-* **Plug and play:** uv for Python. No Node.js, no admin rights.
+* **Plug and play:** uv for Python. No Node.js, no admin rights (for students; the host repo may use Node).
 * **Works on Windows, macOS and Linux.** Windows is the most likely to break.
 * **Beginner friendly code:** students read it. Short files, plain names, comments on the MCP parts.
 
@@ -30,8 +44,8 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 1. **One MCP server, no AI.** A tiny server with 3 tools on fake data (two read, one action) and `explore.py` to list and call the tools by hand. The action tool writes an audit log line (format below).
    *Done when:* `uv run explore.py` lists the tools and every call works.
 
-2. **Connect the agent.** A short `agent.py` (Gemini API, run with uv) uses the brick 1 server. The only tools it has are the MCP server's tools. Check how many requests one task uses against the free limits.
-   *Done when:* one command sends a question, the agent calls the right tool, and the audit log shows it.
+2. **Connect the agent.** A short `agent.py` (Gemini API, run with uv) uses the brick 1 server. The only tools it has are the MCP server's tools. It takes the question as a command-line argument (see the contract above). Check how many requests one task uses against the free limits.
+   *Done when:* `uv run agent.py "<question>"` makes the agent call the right tool, and the audit log shows it.
 
 3. **Add the existing MCP server.** Add the official fetch server and a small static page with information the first server does not have. Both share a key, like a join.
    *Done when:* a question that needs both servers gets answered and the agent clearly calls both.
@@ -39,7 +53,7 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 4. **Rules and editable tool text.** Move descriptions and error messages to `tools.yaml`. Add `rules.py` with empty rule functions the server calls before every action.
    *Done when:* changing only `tools.yaml` or `rules.py` visibly changes what the agent does.
 
-5. **Theme and scenario.** Write the real data, the policy card, and the tasks with expected answers, including traps.
+5. **Theme and scenario.** Write the real data and the policy card here. The tasks with expected answers, including traps, go in `tasks.json` in the host repo, never here. Tool names, arguments and order IDs must match what `tasks.json` expects.
    *Done when:* we have reviewed every task and answer together.
 
 ## Audit log format
