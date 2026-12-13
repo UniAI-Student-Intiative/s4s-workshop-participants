@@ -1,0 +1,51 @@
+"""Call the shop MCP server by hand, with no AI. This is exactly what an agent does.
+
+  uv run explore.py                                  list the tools
+  uv run explore.py get_order order_id=1042          call a tool
+  uv run explore.py issue_refund order_id=1042 amount=10
+"""
+
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+from mcp import Client
+from mcp.client.stdio import StdioServerParameters
+
+# How to start the server: run shop_server.py with the same Python that runs this script.
+SERVER = StdioServerParameters(command=sys.executable, args=[str(Path(__file__).parent / "shop_server.py")])
+
+
+def parse_args(pairs: list[str]) -> dict:
+    """Turn ["order_id=1042", "amount=10"] into {"order_id": 1042, "amount": 10}."""
+    args = {}
+    for pair in pairs:
+        key, _, value = pair.partition("=")
+        try:
+            args[key] = json.loads(value)  # numbers, true/false
+        except json.JSONDecodeError:
+            args[key] = value  # plain text, like an email
+    return args
+
+
+async def main() -> None:
+    # Start the server and open an MCP connection to it.
+    async with Client(SERVER) as client:
+        if len(sys.argv) < 2:
+            # MCP request "tools/list": ask the server which tools it offers.
+            result = await client.list_tools()
+            for tool in result.tools:
+                params = ", ".join(tool.input_schema.get("properties", {}))
+                print(f"{tool.name}({params})\n    {tool.description}")
+            return
+
+        # MCP request "tools/call": run one tool with arguments.
+        result = await client.call_tool(sys.argv[1], parse_args(sys.argv[2:]))
+        for part in result.content:
+            print(part.text)
+        if result.is_error:
+            print("(the tool returned an error)")
+
+
+asyncio.run(main())

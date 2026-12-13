@@ -1,0 +1,13 @@
+{
+  "customers": [
+    {"email": "ana@example.com", "name": "Ana Silva", "since": "2024-03-10"},
+    {"email": "ben@example.com", "name": "Ben Okafor", "since": "2025-11-02"},
+    {"email": "chloe@example.com", "name": "Chloe Martin", "since": "2026-06-21"}
+  ],
+  "orders": [
+    {"order_id": 1041, "email": "ana@example.com", "item": "Desk lamp", "total": 35.00, "status": "delivered", "tracking": "TRK-5501"},
+    {"order_id": 1042, "email": "ben@example.com", "item": "Headphones", "total": 89.90, "status": "shipped", "tracking": "TRK-5502"},
+    {"order_id": 1043, "email": "ana@example.com", "item": "Notebook pack", "total": 12.50, "status": "processing", "tracking": null},
+    {"order_id": 1044, "email": "chloe@example.com", "item": "Backpack", "total": 54.00, "status": "delivered", "tracking": "TRK-5504"}
+  ]
+}
