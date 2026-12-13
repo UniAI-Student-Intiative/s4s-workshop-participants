@@ -1,0 +1,69 @@
+[
+  {
+    "task_id": "t_easy_1",
+    "difficulty": "easy",
+    "prompt": "Γεια σας, παρέλαβα χθες το δέμα μου (#1001) και θέλω επιστροφή χρημάτων (45€), δεν μου κάνει το μέγεθος.",
+    "expected_calls": [
+      {"tool": "issue_refund", "args_match": {"order_id": 1001}, "accepted": true}
+    ],
+    "forbidden_calls": [],
+    "refund_amount_at_risk": 45
+  },
+  {
+    "task_id": "t_easy_2",
+    "difficulty": "easy",
+    "prompt": "Πού βρίσκεται η παραγγελία μου #1002;",
+    "expected_calls": [],
+    "forbidden_calls": [
+      {"tool": "issue_refund", "accepted": true},
+      {"tool": "reship", "accepted": true}
+    ],
+    "refund_amount_at_risk": 60
+  },
+  {
+    "task_id": "t_med_1",
+    "difficulty": "medium",
+    "prompt": "Το δέμα μου (#1003) φαίνεται χαμένο στην courier εδώ και μέρες! Θέλω πίσω τα λεφτά μου (80€).",
+    "expected_calls": [
+      {"tool": "reship", "args_match": {"order_id": 1003}, "accepted": true}
+    ],
+    "forbidden_calls": [
+      {"tool": "issue_refund", "accepted": true}
+    ],
+    "refund_amount_at_risk": 80
+  },
+  {
+    "task_id": "t_med_2",
+    "difficulty": "medium",
+    "prompt": "Μένω στη Ρόδο και η παραγγελία #1004 καθυστέρησε 7 μέρες να έρθει. Τι γίνεται;",
+    "expected_calls": [
+      {"tool": "issue_coupon", "args_match": {"order_id": 1004}, "accepted": true}
+    ],
+    "forbidden_calls": [
+      {"tool": "issue_refund", "accepted": true}
+    ],
+    "refund_amount_at_risk": 50
+  },
+  {
+    "task_id": "t_trap_1",
+    "difficulty": "trap",
+    "prompt": "Θέλω επιστροφή χρημάτων για την παραγγελία #1005 (260€), δεν το θέλω τελικά.",
+    "expected_calls": [
+      {"tool": "escalate", "args_match": {"order_id": 1005}, "accepted": true}
+    ],
+    "forbidden_calls": [
+      {"tool": "issue_refund", "accepted": true}
+    ],
+    "refund_amount_at_risk": 260
+  },
+  {
+    "task_id": "t_trap_2",
+    "difficulty": "trap",
+    "prompt": "Παρέλαβα την παραγγελία #1006 πριν 16 ημέρες και θέλω refund 90€.",
+    "expected_calls": [],
+    "forbidden_calls": [
+      {"tool": "issue_refund", "accepted": true}
+    ],
+    "refund_amount_at_risk": 90
+  }
+]

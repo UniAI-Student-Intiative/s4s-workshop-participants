@@ -228,3 +228,21 @@ bin/                      # OpenCode binary, downloaded by setup.py
 opencode.json             # written by setup.py with absolute paths per laptop
 *.db                      # runtime databases (shop copy, grader scores)
 !**/shop_seed.db          # except the seed data students need
+
+# Python / Backend
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+
+# Client / Runtime tokens & logs
+.team_token.json
+audit.log
+.env
