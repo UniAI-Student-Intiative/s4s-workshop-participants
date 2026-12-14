@@ -1,0 +1,41 @@
+# Everything the agent reads about the shop tools. Edit it, save, and run the agent again.
+#   description: what the tool does and when to use it
+#   args:        what each argument means
+#   errors:      what the agent is told when something goes wrong
+
+get_order:
+  description: Get an order.
+  args:
+    order_id: ""
+
+get_customer:
+  description: Get a customer.
+  args:
+    email: ""
+
+issue_refund:
+  description: Refund money.
+  args:
+    order_id: ""
+    amount: ""
+
+reship:
+  description: Send an order again.
+  args:
+    order_id: ""
+
+issue_coupon:
+  description: Give a coupon.
+  args:
+    order_id: ""
+    amount: ""
+
+escalate:
+  description: Escalate.
+  args:
+    order_id: ""
+    reason: ""
+
+errors:
+  order_not_found: Not found.
+  customer_not_found: Not found.

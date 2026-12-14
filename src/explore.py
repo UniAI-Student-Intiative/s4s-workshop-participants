@@ -36,8 +36,11 @@ async def main() -> None:
             # MCP request "tools/list": ask the server which tools it offers.
             result = await client.list_tools()
             for tool in result.tools:
-                params = ", ".join(tool.input_schema.get("properties", {}))
-                print(f"{tool.name}({params})\n    {tool.description}")
+                params = tool.input_schema.get("properties", {})
+                print(f"{tool.name}({', '.join(params)})\n    {tool.description}")
+                for name, schema in params.items():
+                    if schema.get("description"):
+                        print(f"    {name}: {schema['description']}")
             return
 
         # MCP request "tools/call": run one tool with arguments.
