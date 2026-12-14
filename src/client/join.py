@@ -12,7 +12,7 @@ TOKEN_FILE = Path(__file__).resolve().parent / ".team_token.json"
 
 def main():
     if len(sys.argv) < 2:
-        print('Usage: uv run client/join.py "Team Name"')
+        print('Usage: uv run src/client/join.py "Team Name"')
         sys.exit(1)
 
     team_name = " ".join(sys.argv[1:]).strip()

@@ -14,17 +14,17 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 
 ## Two repos
 
-* **This repo is what students get.** It holds the MCP servers, the agent, the data, and `client/join.py` and `client/play.py` (they send results to the host).
+* **This repo is what students get.** It holds the MCP servers, the agent, the data, and `src/client/join.py` and `src/client/play.py` (they send results to the host).
 * **A private host repo** holds the grading server, the leaderboard page and `tasks.json`. Only we run it, locally on the host laptop during the workshop.
 * **Never put expected answers in this repo.** Students can read everything here. Ticket text reaches them from the host server at run time.
 
 ## Contract with the host repo
 
-`client/play.py` relies on this, so keep it stable:
+`src/client/play.py` relies on this, so keep it stable:
 
 * `uv run agent.py "<ticket text>"` run from the repo root handles one ticket and then exits.
 * The MCP server appends to `audit.log` in the repo root (format below).
-* The host address goes in `WORKSHOP_SERVER_URL` (default in `client/play.py`), filled in on the day.
+* The host address goes in `WORKSHOP_SERVER_URL` (default in `src/client/play.py`), filled in on the day.
 
 ## Hard constraints
 
@@ -41,8 +41,8 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 
 ## The bricks
 
-1. **One MCP server, no AI.** A tiny server with 6 tools on fake data (two read, four action: the ones the host `tasks.json` expects) and `explore.py` to list and call the tools by hand. Every action tool writes an audit log line (format below).
-   *Done when:* `uv run explore.py` lists the tools and every call works.
+1. **One MCP server, no AI.** A tiny server with 6 tools on fake data (two read, four action: the ones the host `tasks.json` expects) and `src/explore.py` to list and call the tools by hand. Every action tool writes an audit log line (format below).
+   *Done when:* `uv run src/explore.py` lists the tools and every call works.
 
 2. **Connect the agent.** A short `agent.py` (Gemini API, run with uv) uses the brick 1 server. The only tools it has are the MCP server's tools. It takes the question as a command-line argument (see the contract above). Check how many requests one task uses against the free limits.
    *Done when:* `uv run agent.py "<question>"` makes the agent call the right tool, and the audit log shows it.

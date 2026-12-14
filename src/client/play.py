@@ -9,8 +9,8 @@ from pathlib import Path
 BASE_URL = os.getenv("WORKSHOP_SERVER_URL", "http://localhost:8000").rstrip("/")
 # Saved by join.py next to these scripts, so it works from any folder.
 TOKEN_FILE = Path(__file__).resolve().parent / ".team_token.json"
-# The agent and MCP server live in the repo root and write audit.log there.
-REPO_ROOT = Path(__file__).resolve().parent.parent
+# agent.py is run from the repo root (two levels above src/client/), where audit.log is written.
+REPO_ROOT = Path(__file__).resolve().parents[2]
 AUDIT_LOG = REPO_ROOT / "audit.log"
 
 
@@ -54,7 +54,7 @@ def run_agent(prompt: str):
 
 def main():
     if not TOKEN_FILE.exists():
-        print('Not registered yet! Run: uv run client/join.py "Team Name"')
+        print('Not registered yet! Run: uv run src/client/join.py "Team Name"')
         sys.exit(1)
 
     team_data = json.loads(TOKEN_FILE.read_text(encoding="utf-8"))

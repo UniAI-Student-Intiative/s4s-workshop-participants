@@ -12,9 +12,9 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-HERE = Path(__file__).parent
-DATA = json.loads((HERE / "data" / "shop.json").read_text(encoding="utf-8"))
-AUDIT_LOG = HERE / "audit.log"
+ROOT = Path(__file__).resolve().parent.parent  # the repo folder, one level above src/
+DATA = json.loads((ROOT / "data" / "shop.json").read_text(encoding="utf-8"))
+AUDIT_LOG = ROOT / "audit.log"
 
 # The MCP server. The name is what clients see.
 server = MCPServer("shop")
