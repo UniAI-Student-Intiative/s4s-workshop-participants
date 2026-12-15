@@ -78,3 +78,26 @@ Edit `src/tools.yaml` or `src/rules.py`, save, run again. No restart needed: eac
 - "Done when" needs the agent: check that editing only `tools.yaml` or `rules.py` changes what the
   agent does, once `agent.py` exists. The agent must pass tool and argument descriptions through unchanged.
 - The real rules belong to brick 5 (policy card). In brick 4 the rule functions stay empty.
+
+## Plain-sentence rules: the checker (built, not connected yet)
+
+**Built**
+- `src/rule_checker.py`: `check_action(rules, tool, order, args)` asks Gemini 3.5 Flash-Lite for a verdict on every
+  rule. Returns `None` (allowed) or the reason for refusing, which names the rule. `shop_server.py` still uses `rules.py`.
+- It tries up to 5 times when Gemini is busy, the network fails, the answer is unusable, or the per-minute limit is
+  reached (it waits as long as Gemini says, up to about a minute). If it still fails, the action is refused.
+  When the daily limit is reached it refuses at once and says so.
+- `.env` in the repo root holds `GEMINI_API_KEY` (copy `.env.example`). New dependencies: `google-genai`,
+  `python-dotenv`, `httpx2`.
+
+**Checked** (the repeat test is in the host repo: `client/rule_checker_test.py`)
+- Before the retries were added: good rules 292/292 right, with 8 of 300 checks failing to run. Vague rules 47/75 right.
+- One rule only (does it invent extra rules?): 23/23 right, but the daily limit stopped the other 52 checks.
+- Retries: checked with simulated errors, plus one real call for the daily limit.
+- Free limits for this model: 15 requests per minute and 500 per day, per Google project.
+
+**Still open**
+- Run the one-rule set again, and see the retries work against the real per-minute limit.
+- Then connect the checker to `shop_server.py` and replace `rules.py` with a plain-text rules file.
+- The agent shares the same limits, so it must also wait and retry on error 429. A tool call can now take minutes
+  when the checker has to wait, so the agent must not give up on it early.

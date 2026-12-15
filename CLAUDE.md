@@ -68,4 +68,12 @@ Money is always euros with two decimals. `accepted: false` means the action did 
 
 ## TODO
 
-* **Rules as text in `tools.yaml`, replacing `rules.py`**, so students write no Python. Each tool gets `rules:` entries with `when:` (one or more `field op value` conditions, all must hold; ops `> < >= <= = !=`; the value is a number, text, another field, or `field * number` for percentages) and `refuse:` (the message). Use a small parser, never `eval`. A bad rule refuses with a clear message. Server rules cannot cover facts that only the courier page has, or history ("one refund per order"). Those stay as advice in the descriptions. At brick 5, check that every trap in `tasks.json` is caught by a rule or by a description.
+* **Rules in plain sentences, checked by AI, replacing `rules.py`**, so students write no code. Teams practise writing precise instructions: vague rules should cost points.
+  * Before every action, the server sends Gemini the team's rules, the order and the call's arguments. It gets back allow, or refuse with a reason. The customer's message is not sent, so a customer cannot argue directly with the checker.
+  * The checker explains itself: a refusal names the rule it used, e.g. "Refused by rule 2: delivered 16 days ago, limit is 14".
+  * The checker does not fill in gaps: it applies only what is written and allows anything the rules do not cover.
+  * If the check itself fails (no network, request limit, unreadable answer), refuse with a clear message.
+  * The checker does not see the courier page or history ("one refund per order"). Those stay as advice in the descriptions.
+  * **Test before keeping it** (needs only a Gemini API key, not `agent.py`): run good rules and vague rules about 20 times per ticket. Good rules must get essentially every decision right, and vague rules must score noticeably worse. Count the extra requests against the free limits.
+  * **Fallback if the test fails:** structured rules in `tools.yaml`. Each tool gets `rules:` entries with `when:` (one or more `field op value` conditions, all must hold; ops `> < >= <= = !=`; the value is a number, text, another field, or `field * number` for percentages) and `refuse:` (the message). Use a small parser, never `eval`. A bad rule refuses with a clear message. Give students example rules to copy and edit.
+  * At brick 5, check that every trap in `tasks.json` is caught by a rule or by a description.
