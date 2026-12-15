@@ -65,3 +65,7 @@ Every call to an action tool, accepted or refused, writes one JSON line to `audi
 ```
 
 Money is always euros with two decimals. `accepted: false` means the action did not happen.
+
+## TODO
+
+* **Rules as text in `tools.yaml`, replacing `rules.py`**, so students write no Python. Each tool gets `rules:` entries with `when:` (one or more `field op value` conditions, all must hold; ops `> < >= <= = !=`; the value is a number, text, another field, or `field * number` for percentages) and `refuse:` (the message). Use a small parser, never `eval`. A bad rule refuses with a clear message. Server rules cannot cover facts that only the courier page has, or history ("one refund per order"). Those stay as advice in the descriptions. At brick 5, check that every trap in `tasks.json` is caught by a rule or by a description.

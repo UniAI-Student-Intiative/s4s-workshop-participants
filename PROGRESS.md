@@ -4,6 +4,8 @@
 ```
 src/              all Python code
   shop_server.py  MCP server
+  tools.yaml      text the agent reads (students edit)
+  rules.py        checks before every action (students edit)
   explore.py      call the server by hand
   client/         join.py and play.py, which talk to the host server
 data/             fake shop data
@@ -46,3 +48,33 @@ Arguments are `key=value`, not JSON, because JSON quoting breaks in Windows shel
   Other exceptions turn into a generic "Error executing tool X".
 - `audit.log` sits in the repo root and git ignores it.
 - Tested on Linux (WSL) only. Windows and macOS are not tested yet.
+
+## Brick 4: rules and editable tool text (server side done, agent check pending)
+
+**Built**
+- `src/tools.yaml`: every tool description, every argument description, and the error messages
+  (`order_not_found`, `customer_not_found`). Still weak on purpose; argument descriptions start empty.
+- `src/rules.py`: one empty `check_<tool>(order, ...)` per action tool. Return `None` to allow,
+  or a reason text to refuse. The agent gets `"Refused: <reason>"` and audit.log gets `accepted: false`.
+- `src/shop_server.py`: reads `tools.yaml` at start (argument text goes in through `Annotated[..., Field(description=...)]`),
+  and every action goes through `run_action`: unknown order -> rule -> audit line. A rule that crashes
+  refuses the action with `"rules.py crashed: ..."` instead of killing the server.
+- `src/explore.py` now also prints argument descriptions.
+- New dependency: `pyyaml`.
+
+**Run**
+```
+uv run src/explore.py                                  # shows the text from tools.yaml
+uv run src/explore.py issue_refund order_id=1001 amount=100
+```
+Edit `src/tools.yaml` or `src/rules.py`, save, run again. No restart needed: each run starts a fresh server.
+
+**Checked** (with explore.py, by editing only those two files, then restoring them)
+- A new description, argument text and error message show up in the tool list and in errors.
+- A rule `amount > order["total"]` refuses a 100 EUR refund on a 45 EUR order and allows 20 EUR. Both are logged.
+- A crashing rule is logged as refused with the Python error.
+
+**Still open**
+- "Done when" needs the agent: check that editing only `tools.yaml` or `rules.py` changes what the
+  agent does, once `agent.py` exists. The agent must pass tool and argument descriptions through unchanged.
+- The real rules belong to brick 5 (policy card). In brick 4 the rule functions stay empty.
