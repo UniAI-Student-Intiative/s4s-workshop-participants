@@ -130,9 +130,26 @@ def most_hopeful(failures: list[errors.ClientError]) -> errors.ClientError:
     return (used_up or failures)[0]
 
 
-def ask_gemini(rules: list[str], tool: str, order: dict, args: dict) -> list[RuleCheck]:
-    """Ask Gemini for its verdict on every rule, moving to the next key if one cannot be used."""
+def generate(contents, config: types.GenerateContentConfig) -> types.GenerateContentResponse:
+    """Send one request to Gemini, moving to the next key if one cannot be used. agent.py uses this too."""
     keys = read_keys()
+    failures = []
+    for number, key in enumerate(keys, start=1):
+        client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=20_000))  # milliseconds
+        try:
+            return client.models.generate_content(model=MODEL, contents=contents, config=config)
+        except errors.ClientError as e:
+            # Only a used-up or rejected key is worth swapping. A busy Gemini is busy for every key.
+            if e.code != 429 and not is_bad_key(e):
+                raise
+            failures.append(e)
+            if number < len(keys):
+                print(f"Gemini key {number} cannot be used. Trying key {number + 1}...", file=sys.stderr)
+    raise most_hopeful(failures)
+
+
+def ask_gemini(rules: list[str], tool: str, order: dict, args: dict) -> list[RuleCheck]:
+    """Ask Gemini for its verdict on every rule."""
     numbered_rules = "\n".join(f"{number}. {rule}" for number, rule in enumerate(rules, start=1))
     question = (
         f"Rules:\n{numbered_rules}\n\n"
@@ -144,22 +161,7 @@ def ask_gemini(rules: list[str], tool: str, order: dict, args: dict) -> list[Rul
         response_mime_type="application/json",
         response_schema=list[RuleCheck],
     )
-
-    failures = []
-    for number, key in enumerate(keys, start=1):
-        client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=20_000))  # milliseconds
-        try:
-            response = client.models.generate_content(model=MODEL, contents=question, config=config)
-            break
-        except errors.ClientError as e:
-            # Only a used-up or rejected key is worth swapping. A busy Gemini is busy for every key.
-            if e.code != 429 and not is_bad_key(e):
-                raise
-            failures.append(e)
-            if number < len(keys):
-                print(f"Rule check: key {number} cannot be used. Trying key {number + 1}...", file=sys.stderr)
-    else:
-        raise most_hopeful(failures)
+    response = generate(question, config)
 
     try:
         checks = [RuleCheck.model_validate(check) for check in json.loads(response.text or "")]

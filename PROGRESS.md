@@ -5,6 +5,7 @@
 deliverables/     the only files students edit, no code
   tools.yaml      text the agent reads
   rules.yaml      what the shop never allows, in plain sentences, grouped by action
+agent.py          the AI agent: handles one ticket with the tools of two MCP servers
 LETTER.md         the shop policy, as a letter from the owner (teams turn it into the two files above)
 src/              all Python code
   shop_server.py  MCP server
@@ -14,7 +15,7 @@ src/              all Python code
   client/         join.py and play.py, which talk to the host server
 data/             fake shop data
 ```
-`agent.py` (brick 2) stays in the repo root: the host contract is `uv run agent.py "<ticket>"`.
+`agent.py` stays in the repo root: the host contract is `uv run agent.py "<ticket>"`.
 
 ## Brick 1: one MCP server, no AI (done)
 
@@ -53,7 +54,54 @@ Arguments are `key=value`, not JSON, because JSON quoting breaks in Windows shel
 - `audit.log` sits in the repo root and git ignores it.
 - Tested on Linux (WSL) only. Windows and macOS are not tested yet.
 
-## Brick 4: rules and editable tool text (server side done, agent check pending)
+## Brick 2: the agent (done, includes the fetch server of brick 3)
+
+**Built**
+- `agent.py`: handles one ticket and exits. It starts our shop server and the official fetch server
+  (`uvx mcp-server-fetch`), gives Gemini the tools of both, and runs the calls Gemini asks for until it replies.
+- Tool names, descriptions and argument descriptions go to Gemini unchanged. The system instruction has no shop
+  policy and does not mention the courier: teams must add that in `deliverables/`.
+- It prints every tool call, a short version of the result (errors and refusals in full) and the final reply.
+- Exit code 0 only if Gemini finished with a reply. Otherwise it prints `The agent stopped: ...` and exits with 1.
+  It stops after 12 steps (one step is one answer from Gemini).
+- Tool errors go back to Gemini. Tool calls have no time limit, because the rule checker may have to wait.
+- `src/rule_checker.py`: the loop that tries each key is now its own function, `generate()`, shared with the agent.
+
+**Run**
+```
+uv run agent.py "Where is my order #1002?"
+```
+
+**Checked with Gemini** (16 December, Linux)
+
+| Ticket | What happened | Requests |
+| --- | --- | --- |
+| Refund for order 1001, in Greek | `get_order`, `issue_refund`, reply in Greek | 3 |
+| "Where is my order #1002?" | `get_order`, reply with the tracking number only | 2 |
+| Refund refused by a temporary rule | `get_order`, `issue_refund` refused, `escalate`, reply | 4, plus 1 for the rule checker |
+| Where is order 1002, with the courier address in a temporary description | `get_order`, `fetch`, reply with the parcel's status | 3 |
+
+- Retries come on top. "Gemini is busy" came up 7 times in about 20 requests, and the agent waited and went on.
+- An empty tool description is accepted.
+- One full `play.py` run against the host code (a temporary local copy, so the real scores were not touched):
+  6 tickets, all finished and graded, 17 requests plus 1 retry, 100 seconds. No rules were set, so the rule checker
+  made no requests.
+- Two keys, the first at its daily limit: the agent and the rule checker both moved to the second, also in the middle
+  of a ticket.
+- A rejected first key is skipped. A rejected only key, and the real daily limit, both exit with 1 and a clear message.
+
+**Checked without Gemini** (a fake Gemini, or stopped before the first request)
+- Missing key, broken `tools.yaml`, no ticket text, too many steps, a server that does not start: all exit with 1.
+- Wrong arguments, an unknown tool and a web page that does not exist: the error goes back to Gemini.
+- First download of the fetch server (about 15 s in total here), and a server that takes 14 s to start: both work.
+- Greek is printed correctly when Python's output encoding is the Windows one (cp1252).
+
+**Still untested**
+- Windows and macOS.
+- `play.py` against a host on another computer.
+- The per-minute limit (429) in the agent, with real Gemini. It uses the same waiting code as the rule checker.
+
+## Brick 4: rules and editable tool text (done)
 
 `rules.py` from this brick is gone: see "Plain-sentence rules" below.
 
@@ -81,8 +129,7 @@ Edit `deliverables/tools.yaml` or `src/rules.py`, save, run again. No restart ne
 - A crashing rule is logged as refused with the Python error.
 
 **Still open**
-- "Done when" needs the agent: check that editing only `tools.yaml` or `rules.py` changes what the
-  agent does, once `agent.py` exists. The agent must pass tool and argument descriptions through unchanged.
+- Checked with the agent on 16 December: one added rule, or one changed description, changes what it does.
 - The real rules belong to brick 5 (policy card). In brick 4 the rule functions stay empty.
 
 ## Plain-sentence rules (done on the server side, replaces `rules.py`)
@@ -100,7 +147,7 @@ Edit `deliverables/tools.yaml` or `src/rules.py`, save, run again. No restart ne
   reached (it waits as long as Gemini says, up to about a minute each time). If it still fails, the action is refused.
   When the daily limit is reached or the key is missing it refuses at once and says so.
 - `.env` in the repo root holds `GEMINI_API_KEY` (copy `.env.example`): one key, or one per team member separated by
-  commas. A key that is out of requests or rejected is skipped. `agent.py` should use `read_keys()` too.
+  commas. A key that is out of requests or rejected is skipped. `agent.py` does the same.
   New dependencies: `google-genai`,
   `python-dotenv`, `httpx2`.
 
@@ -118,6 +165,4 @@ uv run src/explore.py issue_refund order_id=1001 amount=100
 - Free limits for this model: 15 requests per minute and 500 per day, per Google project.
 
 **Still open**
-- Not tried with the agent yet. It shares the same limits, so it must also wait and retry on error 429, and it must
-  not give up early on a tool call: one can take minutes when the checker has to wait.
 - Only run on Linux (WSL).
