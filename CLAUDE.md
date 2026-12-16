@@ -24,7 +24,7 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 
 * `uv run agent.py "<ticket text>"` run from the repo root handles one ticket and then exits. It exits with an error code if it could not finish (crash, request limit): the host never passes such a ticket.
 * The MCP server appends to `audit.log` in the repo root (format below).
-* The host address goes in `WORKSHOP_SERVER_URL` (default in `src/client/play.py`), filled in on the day.
+* The host address is `DEFAULT_ADDRESS` in `src/client/host_address.py`. A `WORKSHOP_SERVER_URL` line in `.env` overrides it, for the backup address.
 
 ## Hard constraints
 

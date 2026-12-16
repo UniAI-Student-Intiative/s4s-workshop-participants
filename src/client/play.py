@@ -6,7 +6,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-BASE_URL = os.getenv("WORKSHOP_SERVER_URL", "http://localhost:8000").rstrip("/")
+from host_address import BASE_URL
+
 # Saved by join.py next to these scripts, so it works from any folder.
 TOKEN_FILE = Path(__file__).resolve().parent / ".team_token.json"
 # agent.py is run from the repo root (two levels above src/client/), where audit.log is written.
@@ -32,6 +33,9 @@ def api_request(path: str, token: str, payload: dict | None = None) -> dict:
     except urllib.error.HTTPError as e:
         err_body = e.read().decode("utf-8", errors="ignore")
         print(f"\nServer error ({e.code}): {err_body}")
+        sys.exit(1)
+    except OSError as e:  # no internet, wrong address, or the server is down
+        print(f"\nCannot reach the host server at {BASE_URL}: {e}")
         sys.exit(1)
 
 

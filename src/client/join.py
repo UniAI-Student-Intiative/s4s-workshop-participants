@@ -1,11 +1,11 @@
 import json
-import os
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-BASE_URL = os.getenv("WORKSHOP_SERVER_URL", "http://localhost:8000").rstrip("/")
+from host_address import BASE_URL
+
 # Saved next to this script, so it works from any folder.
 TOKEN_FILE = Path(__file__).resolve().parent / ".team_token.json"
 
