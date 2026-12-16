@@ -2,7 +2,7 @@
 
 Gemini reads the rules, the order and the action, and answers: does a rule refuse this?
 It never sees the customer's message, so a customer cannot argue with it.
-shop_server.py calls check_action before every action. The rules are in deliverables/rules.txt.
+shop_server.py calls check_action before every action. The rules are in deliverables/rules.yaml.
 """
 
 import json
@@ -49,12 +49,6 @@ class RuleCheck(BaseModel):
     rule: int = Field(description="The number of the rule.")
     comparison: str = Field(description="One short sentence comparing this rule with the facts.")
     refuses: bool = Field(description="True if this rule refuses the action.")
-
-
-def read_rules(path: Path) -> list[str]:
-    """Return the rules in the file, one per line, without comments and empty lines."""
-    lines = [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines()]
-    return [line for line in lines if line and not line.startswith("#")]
 
 
 def check_action(rules: list[str], tool: str, order: dict, args: dict) -> str | None:
@@ -104,36 +98,69 @@ def explain(error: Exception) -> str:
     """Describe a failed check in plain words."""
     if isinstance(error, errors.ClientError) and error.code == 429:
         if is_daily_limit(error):
-            return "this key has used all its free Gemini requests for today"
+            return "all your Gemini keys have used their free requests for today"
         return "too many Gemini requests this minute"
+    if isinstance(error, errors.ClientError) and is_bad_key(error):
+        return "Gemini does not accept the key in the .env file"
     if isinstance(error, errors.ServerError):
         return "Gemini is busy"
     return f"{type(error).__name__}: {error}"
 
 
-def ask_gemini(rules: list[str], tool: str, order: dict, args: dict) -> list[RuleCheck]:
-    """Send one request to Gemini and return its verdict on every rule."""
+def read_keys() -> list[str]:
+    """Return the Gemini keys in the .env file. A team can list several, separated by commas."""
     load_dotenv(ROOT / ".env", encoding="utf-8-sig")  # utf-8-sig: Windows Notepad may add a hidden mark
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
+    keys = [key.strip() for key in os.environ.get("GEMINI_API_KEY", "").split(",") if key.strip()]
+    if not keys:
         raise ValueError("no GEMINI_API_KEY in the .env file")
+    return keys
 
+
+def is_bad_key(error: errors.ClientError) -> bool:
+    """True if Gemini rejects the key itself: mistyped, deleted or blocked."""
+    return error.code in (401, 403) or "API_KEY_INVALID" in json.dumps(error.details)
+
+
+def most_hopeful(failures: list[errors.ClientError]) -> errors.ClientError:
+    """When every key failed, pick the error of the key that will work again soonest."""
+    this_minute = [e for e in failures if e.code == 429 and not is_daily_limit(e)]
+    if this_minute:
+        return min(this_minute, key=lambda e: seconds_to_wait(e, attempt=1))
+    used_up = [e for e in failures if e.code == 429]
+    return (used_up or failures)[0]
+
+
+def ask_gemini(rules: list[str], tool: str, order: dict, args: dict) -> list[RuleCheck]:
+    """Ask Gemini for its verdict on every rule, moving to the next key if one cannot be used."""
+    keys = read_keys()
     numbered_rules = "\n".join(f"{number}. {rule}" for number, rule in enumerate(rules, start=1))
     question = (
         f"Rules:\n{numbered_rules}\n\n"
         f"Order:\n{json.dumps(order, ensure_ascii=False)}\n\n"
         f"Action:\n{json.dumps({'tool': tool, 'args': args}, ensure_ascii=False)}"
     )
-    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=20_000))  # milliseconds
-    response = client.models.generate_content(
-        model=MODEL,
-        contents=question,
-        config=types.GenerateContentConfig(
-            system_instruction=INSTRUCTIONS,
-            response_mime_type="application/json",
-            response_schema=list[RuleCheck],
-        ),
+    config = types.GenerateContentConfig(
+        system_instruction=INSTRUCTIONS,
+        response_mime_type="application/json",
+        response_schema=list[RuleCheck],
     )
+
+    failures = []
+    for number, key in enumerate(keys, start=1):
+        client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=20_000))  # milliseconds
+        try:
+            response = client.models.generate_content(model=MODEL, contents=question, config=config)
+            break
+        except errors.ClientError as e:
+            # Only a used-up or rejected key is worth swapping. A busy Gemini is busy for every key.
+            if e.code != 429 and not is_bad_key(e):
+                raise
+            failures.append(e)
+            if number < len(keys):
+                print(f"Rule check: key {number} cannot be used. Trying key {number + 1}...", file=sys.stderr)
+    else:
+        raise most_hopeful(failures)
+
     try:
         checks = [RuleCheck.model_validate(check) for check in json.loads(response.text or "")]
     except ValueError as e:  # not JSON, or the wrong shape

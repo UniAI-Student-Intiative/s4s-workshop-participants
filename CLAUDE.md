@@ -22,13 +22,13 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 
 `src/client/play.py` relies on this, so keep it stable:
 
-* `uv run agent.py "<ticket text>"` run from the repo root handles one ticket and then exits.
+* `uv run agent.py "<ticket text>"` run from the repo root handles one ticket and then exits. It exits with an error code if it could not finish (crash, request limit): the host never passes such a ticket.
 * The MCP server appends to `audit.log` in the repo root (format below).
 * The host address goes in `WORKSHOP_SERVER_URL` (default in `src/client/play.py`), filled in on the day.
 
 ## Hard constraints
 
-* **Free for students:** no payment. The agent is our own short Python script that calls Gemini 3.5 Flash-Lite through Google's Gemini API. Each team creates its own free Gemini API key from their own Google account. Never commit a key.
+* **Free for students:** no payment. The agent is our own short Python script that calls Gemini 3.5 Flash-Lite through Google's Gemini API. Team members each create their own free Gemini API key from their own Google account (one per person), listed comma-separated in `GEMINI_API_KEY`; the next key is used when one is used up. Never commit a key.
 * **Plug and play:** uv for Python. No Node.js, no admin rights (for students; the host repo may use Node).
 * **Works on Windows, macOS and Linux.** Windows is the most likely to break.
 * **Beginner friendly code:** students read it. Short files, plain names, comments on the MCP parts.
@@ -50,8 +50,8 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 3. **Add the existing MCP server.** Add the official fetch server and a small static page with information the first server does not have. Both share a key, like a join.
    *Done when:* a question that needs both servers gets answered and the agent clearly calls both.
 
-4. **Rules and editable tool text.** Move descriptions and error messages to `deliverables/tools.yaml`. Rules are plain sentences in `deliverables/rules.txt`. Students edit only these two files. Before every action, `rule_checker.py` asks Gemini whether a rule refuses it.
-   *Done when:* changing only `tools.yaml` or `rules.txt` visibly changes what the agent does.
+4. **Rules and editable tool text.** Move descriptions and error messages to `deliverables/tools.yaml`. Rules are plain sentences in `deliverables/rules.yaml`, grouped by action. Students edit only these two files. Before every action, `rule_checker.py` asks Gemini whether a rule refuses it.
+   *Done when:* changing only `tools.yaml` or `rules.yaml` visibly changes what the agent does.
 
 5. **Theme and scenario.** Write the real data and the policy card here. The tasks with expected answers, including traps, go in `tasks.json` in the host repo, never here. Tool names, arguments and order IDs must match what `tasks.json` expects.
    *Done when:* we have reviewed every task and answer together.
@@ -70,3 +70,13 @@ Money is always euros with two decimals. `accepted: false` means the action did 
 
 * At brick 5, check that every trap in `tasks.json` is caught by a rule or by a description. The rule checker sees only the rules, the order and the call's arguments. It does not see the customer's message, the courier page or history ("one refund per order"). Those stay as advice in the descriptions.
 * The rule checker must never fill in gaps: it applies only what is written, so vague rules cost points. After changing its instructions or the model, run the repeat test in the host repo (`client/rule_checker_test.py`).
+
+### Before the workshop: student setup
+
+Students need only VS Code. They get the repo as a ZIP and install uv with one command (steps in `README.md`). The Windows steps were run on Windows 11 from a ZIP on 16 December 2026, with no Git or Python on PATH: `src/explore.py` worked and wrote to `audit.log`.
+
+* **Decide how students get the ZIP.** The repo is private, so its GitHub ZIP link gives a 404 to students. Either make the repo public (first check the whole git history for keys and expected answers) or share the ZIP ourselves. Then put the real link in step 1 of `README.md`.
+* **Do not rely on the workshop Wi-Fi.** Each laptop downloads tens of MB. Ask students to do the setup at home, and bring the ZIP on a USB stick. The ZIP alone does not replace the uv, Python and package downloads.
+* **Locked-down laptops** may block PowerShell scripts or `uv.exe`. Those students share a teammate's laptop.
+* **Still to test on Windows:** the rule checker with a real key, `join.py` and `play.py` against the host, and `agent.py` once it exists.
+* **Still to test on macOS:** everything.

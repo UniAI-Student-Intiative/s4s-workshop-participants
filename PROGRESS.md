@@ -4,9 +4,11 @@
 ```
 deliverables/     the only files students edit, no code
   tools.yaml      text the agent reads
-  rules.txt       the shop's rules in plain sentences
+  rules.yaml      what the shop never allows, in plain sentences, grouped by action
+LETTER.md         the shop policy, as a letter from the owner (teams turn it into the two files above)
 src/              all Python code
   shop_server.py  MCP server
+  student_files.py reads the two files in deliverables/ and explains mistakes in them
   rule_checker.py asks Gemini whether a rule refuses an action
   explore.py      call the server by hand
   client/         join.py and play.py, which talk to the host server
@@ -86,18 +88,23 @@ Edit `deliverables/tools.yaml` or `src/rules.py`, save, run again. No restart ne
 ## Plain-sentence rules (done on the server side, replaces `rules.py`)
 
 **Built**
-- `deliverables/rules.txt`: one rule per line, in plain sentences. Lines starting with `#` are ignored. It starts empty, so
-  everything is allowed. Plain text, not YAML, because a colon in a sentence can break a YAML file.
+- `deliverables/rules.yaml`: one rule per line under its action, in plain sentences. It starts empty, so everything is
+  allowed. The checker only gets the rules of the action it checks. An action without rules needs no request.
+- Both files use the YAML `|` style, because without it a colon in a sentence breaks the file.
+- `src/student_files.py`: limits of 40 words per tool (description and args together) and 25 words per rule, so the
+  letter cannot just be pasted in. A mistake in a file stops the server with a message that says where it is.
 - `src/rule_checker.py`: before every action, asks Gemini 3.5 Flash-Lite for a verdict on every rule.
   A refusal names the rule: `Refused: rule 1: The refund amount of 100.0 is greater than the order total of 45.0.`
   With no rules it makes no request.
 - It tries up to 5 times when Gemini is busy, the network fails, the answer is unusable, or the per-minute limit is
   reached (it waits as long as Gemini says, up to about a minute each time). If it still fails, the action is refused.
   When the daily limit is reached or the key is missing it refuses at once and says so.
-- `.env` in the repo root holds `GEMINI_API_KEY` (copy `.env.example`). New dependencies: `google-genai`,
+- `.env` in the repo root holds `GEMINI_API_KEY` (copy `.env.example`): one key, or one per team member separated by
+  commas. A key that is out of requests or rejected is skipped. `agent.py` should use `read_keys()` too.
+  New dependencies: `google-genai`,
   `python-dotenv`, `httpx2`.
 
-**Run**: add a rule to `deliverables/rules.txt`, save, then
+**Run**: add a rule under `issue_refund` in `deliverables/rules.yaml`, save, then
 ```
 uv run src/explore.py issue_refund order_id=1001 amount=100
 ```

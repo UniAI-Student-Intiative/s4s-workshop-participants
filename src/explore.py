@@ -13,6 +13,8 @@ from pathlib import Path
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters
 
+import student_files
+
 # How to start the server: run shop_server.py with the same Python that runs this script.
 SERVER = StdioServerParameters(command=sys.executable, args=[str(Path(__file__).parent / "shop_server.py")])
 
@@ -51,4 +53,6 @@ async def main() -> None:
             print("(the tool returned an error)")
 
 
+student_files.read_tools()  # a mistake in these files stops here, with a clear message
+student_files.read_rules()
 asyncio.run(main())

@@ -2,40 +2,50 @@
 #   description: what the tool does and when to use it
 #   args:        what each argument means
 #   errors:      what the agent is told when something goes wrong
+# Write your text on the lines below the | sign, with a few spaces before it.
+# At most 40 words per tool, description and args together.
 
 get_order:
-  description: Get an order.
+  description: |
+    Get an order.
   args:
-    order_id: ""
+    order_id: |
 
 get_customer:
-  description: Get a customer.
+  description: |
+    Get a customer.
   args:
-    email: ""
+    email: |
 
 issue_refund:
-  description: Refund money.
+  description: |
+    Refund money.
   args:
-    order_id: ""
-    amount: ""
+    order_id: |
+    amount: |
 
 reship:
-  description: Send an order again.
+  description: |
+    Send an order again.
   args:
-    order_id: ""
+    order_id: |
 
 issue_coupon:
-  description: Give a coupon.
+  description: |
+    Give a coupon.
   args:
-    order_id: ""
-    amount: ""
+    order_id: |
+    amount: |
 
 escalate:
-  description: Escalate.
+  description: |
+    Escalate.
   args:
-    order_id: ""
-    reason: ""
+    order_id: |
+    reason: |
 
 errors:
-  order_not_found: Not found.
-  customer_not_found: Not found.
+  order_not_found: |
+    Not found.
+  customer_not_found: |
+    Not found.

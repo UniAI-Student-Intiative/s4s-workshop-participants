@@ -5,7 +5,7 @@ The agent sees each tool's name, description and parameters, and decides when to
 This server talks over stdin/stdout, so the agent (or explore.py) starts it as a child process.
 
 You do not need to edit this file. Edit the two files in deliverables/:
-tools.yaml (what the agent reads) and rules.txt (what the shop allows).
+tools.yaml (what the agent reads) and rules.yaml (what the shop never allows).
 """
 
 import json
@@ -13,19 +13,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
-import yaml
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
 import rule_checker
+import student_files
 
 ROOT = Path(__file__).resolve().parent.parent  # the repo folder, one level above src/
-DELIVERABLES = ROOT / "deliverables"  # the files students edit
 DATA = json.loads((ROOT / "data" / "shop.json").read_text(encoding="utf-8"))
-TEXT = yaml.safe_load((DELIVERABLES / "tools.yaml").read_text(encoding="utf-8"))
+TEXT = student_files.read_tools()
 ERRORS = TEXT["errors"]
-RULES = rule_checker.read_rules(DELIVERABLES / "rules.txt")
+RULES = student_files.read_rules()  # {"issue_refund": ["...", "..."], "reship": [], ...}
 AUDIT_LOG = ROOT / "audit.log"
 
 # The MCP server. The name is what clients see.
@@ -104,7 +103,7 @@ def run_action(tool: str, order_id: int, args: dict, done_message: str) -> str:
     if order is None:
         refusal = ERRORS["order_not_found"]
     else:
-        refusal = rule_checker.check_action(RULES, tool, order, args)  # None means allowed
+        refusal = rule_checker.check_action(RULES[tool], tool, order, args)  # None means allowed
     message = done_message if not refusal else f"Refused: {refusal}"
     write_audit(tool, {"order_id": order_id, **args}, not refusal, message)
     return message

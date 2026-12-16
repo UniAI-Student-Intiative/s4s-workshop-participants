@@ -1,5 +1,0 @@
-# The shop's rules, in plain sentences. One rule per line.
-# An AI checks every refund, reship, coupon and escalation against them, and refuses it if a rule says so.
-# It follows exactly what you write, and allows anything you do not mention.
-# Lines that start with # are ignored. Save the file and run the agent again.
-

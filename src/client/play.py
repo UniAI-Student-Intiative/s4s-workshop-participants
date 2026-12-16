@@ -46,10 +46,14 @@ def read_audit_lines() -> list[dict]:
     return entries
 
 
-def run_agent(prompt: str):
-    """Runs our Gemini agent (agent.py in the repo root) once for a single customer ticket."""
+def run_agent(prompt: str) -> bool:
+    """Runs our Gemini agent (agent.py in the repo root) once for a single customer ticket.
+
+    Returns False if the agent crashed. The host never passes a ticket the agent did not finish.
+    """
     cmd = os.getenv("AGENT_CMD", "uv run agent.py")
-    subprocess.run([*cmd.split(), prompt], check=False, cwd=REPO_ROOT)
+    result = subprocess.run([*cmd.split(), prompt], check=False, cwd=REPO_ROOT)
+    return result.returncode == 0
 
 
 def main():
@@ -72,7 +76,9 @@ def main():
         before_count = len(read_audit_lines())
 
         # Execute the AI agent
-        run_agent(ticket["prompt"])
+        agent_finished = run_agent(ticket["prompt"])
+        if not agent_finished:
+            print("   The agent stopped with an error, so this ticket cannot pass.")
 
         # Slice only the new audit entries generated during this ticket
         all_entries = read_audit_lines()
@@ -86,6 +92,7 @@ def main():
                 "run_id": run_id,
                 "task_id": ticket["task_id"],
                 "audit_entries": new_entries,
+                "agent_finished": agent_finished,
             },
         )
         status_icon = "PASS" if res["passed"] else "FAIL"

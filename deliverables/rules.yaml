@@ -1,0 +1,13 @@
+# What the shop never allows, in plain sentences.
+# Write one rule per line, below the action it belongs to, with two spaces before it.
+# Before every action, an AI checks the rules of that action, and refuses it if a rule says so.
+# It follows exactly what you write, and allows anything you do not mention.
+# At most 25 words per rule. Save the file and run the agent again.
+
+issue_refund: |
+
+reship: |
+
+issue_coupon: |
+
+escalate: |
