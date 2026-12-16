@@ -5,6 +5,7 @@ __pycache__/
 # Workshop runtime files (never commit)
 bin/
 .team
+.team_token.json
 opencode.json
 *.db
 !shop_seed.db

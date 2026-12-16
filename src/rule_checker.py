@@ -2,11 +2,11 @@
 
 Gemini reads the rules, the order and the action, and answers: does a rule refuse this?
 It never sees the customer's message, so a customer cannot argue with it.
-
-Not connected to shop_server.py yet: see the TODO in CLAUDE.md.
+shop_server.py calls check_action before every action. The rules are in rules.txt.
 """
 
 import json
+import logging
 import os
 import sys
 import time
@@ -21,6 +21,10 @@ from pydantic import BaseModel, Field
 ROOT = Path(__file__).resolve().parent.parent  # the repo folder, one level above src/
 MODEL = "gemini-3.5-flash-lite"
 MAX_TRIES = 5
+
+# Hide the technical messages these libraries print for every request.
+logging.getLogger("google_genai").setLevel(logging.WARNING)
+logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 INSTRUCTIONS = """You check one action in a shop against a numbered list of rules.
 
@@ -45,6 +49,12 @@ class RuleCheck(BaseModel):
     rule: int = Field(description="The number of the rule.")
     comparison: str = Field(description="One short sentence comparing this rule with the facts.")
     refuses: bool = Field(description="True if this rule refuses the action.")
+
+
+def read_rules(path: Path) -> list[str]:
+    """Return the rules in the file, one per line, without comments and empty lines."""
+    lines = [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines()]
+    return [line for line in lines if line and not line.startswith("#")]
 
 
 def check_action(rules: list[str], tool: str, order: dict, args: dict) -> str | None:

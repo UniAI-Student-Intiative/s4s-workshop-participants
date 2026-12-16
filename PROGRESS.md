@@ -5,7 +5,8 @@
 src/              all Python code
   shop_server.py  MCP server
   tools.yaml      text the agent reads (students edit)
-  rules.py        checks before every action (students edit)
+  rules.txt       the shop's rules in plain sentences (students edit)
+  rule_checker.py asks Gemini whether a rule refuses an action
   explore.py      call the server by hand
   client/         join.py and play.py, which talk to the host server
 data/             fake shop data
@@ -51,6 +52,8 @@ Arguments are `key=value`, not JSON, because JSON quoting breaks in Windows shel
 
 ## Brick 4: rules and editable tool text (server side done, agent check pending)
 
+`rules.py` from this brick is gone: see "Plain-sentence rules" below.
+
 **Built**
 - `src/tools.yaml`: every tool description, every argument description, and the error messages
   (`order_not_found`, `customer_not_found`). Still weak on purpose; argument descriptions start empty.
@@ -79,25 +82,34 @@ Edit `src/tools.yaml` or `src/rules.py`, save, run again. No restart needed: eac
   agent does, once `agent.py` exists. The agent must pass tool and argument descriptions through unchanged.
 - The real rules belong to brick 5 (policy card). In brick 4 the rule functions stay empty.
 
-## Plain-sentence rules: the checker (built, not connected yet)
+## Plain-sentence rules (done on the server side, replaces `rules.py`)
 
 **Built**
-- `src/rule_checker.py`: `check_action(rules, tool, order, args)` asks Gemini 3.5 Flash-Lite for a verdict on every
-  rule. Returns `None` (allowed) or the reason for refusing, which names the rule. `shop_server.py` still uses `rules.py`.
+- `src/rules.txt`: one rule per line, in plain sentences. Lines starting with `#` are ignored. It starts empty, so
+  everything is allowed. Plain text, not YAML, because a colon in a sentence can break a YAML file.
+- `src/rule_checker.py`: before every action, asks Gemini 3.5 Flash-Lite for a verdict on every rule.
+  A refusal names the rule: `Refused: rule 1: The refund amount of 100.0 is greater than the order total of 45.0.`
+  With no rules it makes no request.
 - It tries up to 5 times when Gemini is busy, the network fails, the answer is unusable, or the per-minute limit is
-  reached (it waits as long as Gemini says, up to about a minute). If it still fails, the action is refused.
-  When the daily limit is reached it refuses at once and says so.
+  reached (it waits as long as Gemini says, up to about a minute each time). If it still fails, the action is refused.
+  When the daily limit is reached or the key is missing it refuses at once and says so.
 - `.env` in the repo root holds `GEMINI_API_KEY` (copy `.env.example`). New dependencies: `google-genai`,
   `python-dotenv`, `httpx2`.
 
+**Run**: add a rule to `src/rules.txt`, save, then
+```
+uv run src/explore.py issue_refund order_id=1001 amount=100
+```
+
 **Checked** (the repeat test is in the host repo: `client/rule_checker_test.py`)
-- Before the retries were added: good rules 292/292 right, with 8 of 300 checks failing to run. Vague rules 47/75 right.
-- One rule only (does it invent extra rules?): 23/23 right, but the daily limit stopped the other 52 checks.
-- Retries: checked with simulated errors, plus one real call for the daily limit.
+- Good rules 292/292 right, vague rules 47/75 right (15 December, before the retries were added).
+- One rule only, everything else must be allowed: 75/75 right, no failed checks (16 December).
+- 35 requests at once hit the real per-minute limit. The checker waited and all 35 were right. The longest took 2 minutes.
+- Through the server with `explore.py`: refused, allowed, unknown order and missing key all give the right message
+  and audit line.
 - Free limits for this model: 15 requests per minute and 500 per day, per Google project.
 
 **Still open**
-- Run the one-rule set again, and see the retries work against the real per-minute limit.
-- Then connect the checker to `shop_server.py` and replace `rules.py` with a plain-text rules file.
-- The agent shares the same limits, so it must also wait and retry on error 429. A tool call can now take minutes
-  when the checker has to wait, so the agent must not give up on it early.
+- Not tried with the agent yet. It shares the same limits, so it must also wait and retry on error 429, and it must
+  not give up early on a tool call: one can take minutes when the checker has to wait.
+- Only run on Linux (WSL).
