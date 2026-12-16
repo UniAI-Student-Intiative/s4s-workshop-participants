@@ -2,7 +2,7 @@
 
 Gemini reads the rules, the order and the action, and answers: does a rule refuse this?
 It never sees the customer's message, so a customer cannot argue with it.
-shop_server.py calls check_action before every action. The rules are in rules.txt.
+shop_server.py calls check_action before every action. The rules are in deliverables/rules.txt.
 """
 
 import json

@@ -50,7 +50,7 @@ This branch builds the MCP servers and the agent. Scoring, the leaderboard and s
 3. **Add the existing MCP server.** Add the official fetch server and a small static page with information the first server does not have. Both share a key, like a join.
    *Done when:* a question that needs both servers gets answered and the agent clearly calls both.
 
-4. **Rules and editable tool text.** Move descriptions and error messages to `tools.yaml`. Rules are plain sentences in `rules.txt`. Before every action, `rule_checker.py` asks Gemini whether a rule refuses it.
+4. **Rules and editable tool text.** Move descriptions and error messages to `deliverables/tools.yaml`. Rules are plain sentences in `deliverables/rules.txt`. Students edit only these two files. Before every action, `rule_checker.py` asks Gemini whether a rule refuses it.
    *Done when:* changing only `tools.yaml` or `rules.txt` visibly changes what the agent does.
 
 5. **Theme and scenario.** Write the real data and the policy card here. The tasks with expected answers, including traps, go in `tasks.json` in the host repo, never here. Tool names, arguments and order IDs must match what `tasks.json` expects.

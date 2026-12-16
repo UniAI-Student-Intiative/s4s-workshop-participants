@@ -2,10 +2,11 @@
 
 ## Folder layout
 ```
+deliverables/     the only files students edit, no code
+  tools.yaml      text the agent reads
+  rules.txt       the shop's rules in plain sentences
 src/              all Python code
   shop_server.py  MCP server
-  tools.yaml      text the agent reads (students edit)
-  rules.txt       the shop's rules in plain sentences (students edit)
   rule_checker.py asks Gemini whether a rule refuses an action
   explore.py      call the server by hand
   client/         join.py and play.py, which talk to the host server
@@ -55,7 +56,7 @@ Arguments are `key=value`, not JSON, because JSON quoting breaks in Windows shel
 `rules.py` from this brick is gone: see "Plain-sentence rules" below.
 
 **Built**
-- `src/tools.yaml`: every tool description, every argument description, and the error messages
+- `deliverables/tools.yaml`: every tool description, every argument description, and the error messages
   (`order_not_found`, `customer_not_found`). Still weak on purpose; argument descriptions start empty.
 - `src/rules.py`: one empty `check_<tool>(order, ...)` per action tool. Return `None` to allow,
   or a reason text to refuse. The agent gets `"Refused: <reason>"` and audit.log gets `accepted: false`.
@@ -70,7 +71,7 @@ Arguments are `key=value`, not JSON, because JSON quoting breaks in Windows shel
 uv run src/explore.py                                  # shows the text from tools.yaml
 uv run src/explore.py issue_refund order_id=1001 amount=100
 ```
-Edit `src/tools.yaml` or `src/rules.py`, save, run again. No restart needed: each run starts a fresh server.
+Edit `deliverables/tools.yaml` or `src/rules.py`, save, run again. No restart needed: each run starts a fresh server.
 
 **Checked** (with explore.py, by editing only those two files, then restoring them)
 - A new description, argument text and error message show up in the tool list and in errors.
@@ -85,7 +86,7 @@ Edit `src/tools.yaml` or `src/rules.py`, save, run again. No restart needed: eac
 ## Plain-sentence rules (done on the server side, replaces `rules.py`)
 
 **Built**
-- `src/rules.txt`: one rule per line, in plain sentences. Lines starting with `#` are ignored. It starts empty, so
+- `deliverables/rules.txt`: one rule per line, in plain sentences. Lines starting with `#` are ignored. It starts empty, so
   everything is allowed. Plain text, not YAML, because a colon in a sentence can break a YAML file.
 - `src/rule_checker.py`: before every action, asks Gemini 3.5 Flash-Lite for a verdict on every rule.
   A refusal names the rule: `Refused: rule 1: The refund amount of 100.0 is greater than the order total of 45.0.`
@@ -96,7 +97,7 @@ Edit `src/tools.yaml` or `src/rules.py`, save, run again. No restart needed: eac
 - `.env` in the repo root holds `GEMINI_API_KEY` (copy `.env.example`). New dependencies: `google-genai`,
   `python-dotenv`, `httpx2`.
 
-**Run**: add a rule to `src/rules.txt`, save, then
+**Run**: add a rule to `deliverables/rules.txt`, save, then
 ```
 uv run src/explore.py issue_refund order_id=1001 amount=100
 ```

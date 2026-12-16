@@ -4,7 +4,8 @@ An MCP server is a program that offers "tools" to an AI agent.
 The agent sees each tool's name, description and parameters, and decides when to call it.
 This server talks over stdin/stdout, so the agent (or explore.py) starts it as a child process.
 
-You do not need to edit this file. Edit tools.yaml (what the agent reads) and rules.txt (what the shop allows).
+You do not need to edit this file. Edit the two files in deliverables/:
+tools.yaml (what the agent reads) and rules.txt (what the shop allows).
 """
 
 import json
@@ -20,10 +21,11 @@ from pydantic import Field
 import rule_checker
 
 ROOT = Path(__file__).resolve().parent.parent  # the repo folder, one level above src/
+DELIVERABLES = ROOT / "deliverables"  # the files students edit
 DATA = json.loads((ROOT / "data" / "shop.json").read_text(encoding="utf-8"))
-TEXT = yaml.safe_load((Path(__file__).parent / "tools.yaml").read_text(encoding="utf-8"))
+TEXT = yaml.safe_load((DELIVERABLES / "tools.yaml").read_text(encoding="utf-8"))
 ERRORS = TEXT["errors"]
-RULES = rule_checker.read_rules(Path(__file__).parent / "rules.txt")
+RULES = rule_checker.read_rules(DELIVERABLES / "rules.txt")
 AUDIT_LOG = ROOT / "audit.log"
 
 # The MCP server. The name is what clients see.
