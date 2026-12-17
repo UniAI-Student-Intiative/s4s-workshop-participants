@@ -8,6 +8,7 @@ from host_address import BASE_URL
 
 # Saved next to this script, so it works from any folder.
 TOKEN_FILE = Path(__file__).resolve().parent / ".team_token.json"
+MAX_NAME_LENGTH = 30  # the host server refuses longer names
 
 
 def main():
@@ -16,6 +17,9 @@ def main():
         sys.exit(1)
 
     team_name = " ".join(sys.argv[1:]).strip()
+    if len(team_name) > MAX_NAME_LENGTH:
+        print(f"That team name has {len(team_name)} characters. Use at most {MAX_NAME_LENGTH}.")
+        sys.exit(1)
     payload = json.dumps({"team_name": team_name}).encode("utf-8")
 
     req = urllib.request.Request(

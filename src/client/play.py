@@ -1,7 +1,9 @@
+import http.client
 import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -13,9 +15,15 @@ TOKEN_FILE = Path(__file__).resolve().parent / ".team_token.json"
 # agent.py is run from the repo root (two levels above src/client/), where audit.log is written.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 AUDIT_LOG = REPO_ROOT / "audit.log"
+MAX_TRIES = 5  # per request to the host server, waiting 2, 4, 8 and 16 seconds in between
+MAX_MESSAGE_LENGTH = 5000  # the host server refuses longer audit messages
 
 
-def api_request(path: str, token: str, payload: dict | None = None) -> dict:
+def api_request(path: str, token: str, payload: dict | None = None) -> dict | None:
+    """Send one request to the host server, and try again if the network or the server fails for a moment.
+
+    Returns None if a repeated submission finds that an earlier try had already arrived.
+    """
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"Authorization": f"Bearer {token}"}
     if data is not None:
@@ -27,16 +35,28 @@ def api_request(path: str, token: str, payload: dict | None = None) -> dict:
         headers=headers,
         method="POST" if data is not None else "GET",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="ignore")
-        print(f"\nServer error ({e.code}): {err_body}")
-        sys.exit(1)
-    except OSError as e:  # no internet, wrong address, or the server is down
-        print(f"\nCannot reach the host server at {BASE_URL}: {e}")
-        sys.exit(1)
+    for attempt in range(1, MAX_TRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            # 409: the host already has this ticket. After a failed try, that means the try got through.
+            if e.code == 409 and attempt > 1:
+                return None
+            if e.code not in (502, 503, 504) or attempt == MAX_TRIES:
+                err_body = e.read().decode("utf-8", errors="ignore")
+                print(f"\nServer error ({e.code}): {err_body}")
+                sys.exit(1)
+            problem = f"server error {e.code}"
+        # No internet, a wrong address, a dropped connection, or an answer that is not from our server.
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            if attempt == MAX_TRIES:
+                print(f"\nCannot reach the host server at {BASE_URL}: {e}")
+                sys.exit(1)
+            problem = str(e)
+        wait = 2 ** attempt
+        print(f"   Cannot reach the host server ({problem}). Trying again in {wait} s...")
+        time.sleep(wait)
 
 
 def read_audit_lines() -> list[dict]:
@@ -87,6 +107,8 @@ def main():
         # Slice only the new audit entries generated during this ticket
         all_entries = read_audit_lines()
         new_entries = all_entries[before_count:]
+        for entry in new_entries:
+            entry["message"] = entry["message"][:MAX_MESSAGE_LENGTH]
 
         # Submit immediately to grading server
         res = api_request(
@@ -99,6 +121,9 @@ def main():
                 "agent_finished": agent_finished,
             },
         )
+        if res is None:
+            print("   -> The host already has this ticket. See the leaderboard for the score.\n")
+            continue
         status_icon = "PASS" if res["passed"] else "FAIL"
         print(
             f"   -> {status_icon} ({res['delta_euros']:+d}€) | Run score: {res['current_run_score']:+d}€ ({res['progress']})\n"

@@ -60,14 +60,66 @@ Each teammate can also add one: when a key reaches its limit, the next one is us
 
 Treat the key like a password: do not post it or share it outside your team.
 
-## The files you edit
+## On the day
 
-Only these two, both in the `deliverables` folder:
+Open the same folder in VS Code and choose **Terminal > New Terminal**. Run every command there.
+One laptop can do all of this for the team.
 
-* `tools.yaml`: the descriptions and error messages the agent reads.
-* `rules.yaml`: what the shop never allows, in plain sentences.
+### 1. Join the leaderboard
+
+Do this once, with your team name (at most 30 characters):
+
+```
+uv run src/client/join.py "Team Name"
+```
+
+### 2. Try one ticket
+
+A ticket is a message from a customer. Give the agent one and watch which tools it uses:
+
+```
+uv run agent.py "Where is my order #1002?"
+```
+
+It prints every tool call, what came back, and its reply to the customer.
+
+### 3. Run for a score
+
+```
+uv run src/client/play.py
+```
+
+The host server sends six tickets. Your agent handles them one by one, and your score appears on the projector.
+A run takes a few minutes. Let it finish: only finished runs count.
+
+### 4. Improve and run again
+
+Read [LETTER.md](LETTER.md): the shop owner explains how she wants things done. Your agent has not read it.
+You change what it knows in two files, both in the `deliverables` folder:
+
+* `tools.yaml`: the descriptions and error messages the agent reads. At most 40 words per tool.
+* `rules.yaml`: what the shop never allows, in plain sentences. At most 25 words per rule.
 
 Save the file and run again. Changes work straight away.
+
+To test a rule without the agent, call a tool yourself:
+
+```
+uv run src/explore.py issue_refund order_id=1001 amount=45
+```
+
+## How the score works
+
+| Ticket | Solved |
+| --- | --- |
+| Easy | +10 |
+| Medium | +20 |
+| Trap | +40 |
+
+* A ticket is solved if the agent does exactly the right actions: nothing missing, nothing extra.
+* Money given away by mistake is taken from your score, at most 100 per ticket.
+* A ticket that is not solved but gives nothing away scores 0.
+* Your best finished run counts.
 
 ## If something goes wrong
 
@@ -75,6 +127,11 @@ Save the file and run again. Changes work straight away.
 | --- | --- |
 | `uv` is not recognized, or command not found | Close VS Code completely, open it again and retry. |
 | `src/explore.py` is not found | You opened the wrong folder. Go back to step 2. |
+| `Cannot reach the host server`, or `certificate verify failed` | Check your internet, or try another network or a phone hotspot. Then tell the organisers. |
+| `Not registered yet` | Run `join.py` first (step 1). |
+| `Team name already taken` | Pick another name. |
+| Gemini is busy, or too many requests | Wait. It tries again by itself. |
+| Free requests for today are used up | Add a teammate's key to `.env`. |
 | The install is blocked on a work or university laptop | Use a teammate's laptop. One working laptop per team is enough. |
 
 Still stuck? Send the organisers a photo of the error, or come a few minutes early. Hide your API key first.
