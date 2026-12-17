@@ -3,17 +3,28 @@
 In this workshop your team gets an AI agent that does customer support for a small online shop.
 It makes costly mistakes. Your job is to fix them by improving the text it reads, not by writing code.
 
-## Set up your laptop (please do this at home)
+The agent gets its tools from two MCP servers, and both run on your laptop:
 
-It takes a few minutes and downloads some files, so use a good internet connection.
+* **The shop server** looks up orders and customers, gives refunds and coupons, sends an order again, or passes a case to a human. You improve this one.
+* **The fetch server** reads web pages, such as the courier's page that shows where a package is.
+
+## Set up your laptop
+
+One working laptop per team is enough.
 You need [VS Code](https://code.visualstudio.com/). You do **not** need Git, Python or admin rights.
 
 ### 1. Get the files
 
-Download the workshop ZIP from the link the organisers sent you, then unpack it:
+On [the GitHub page](https://github.com/UniAI-Student-Intiative/s4s-workshop-participants), click the green **Code** button, then **Download ZIP**. Unpack it:
 
 * **Windows:** right-click the ZIP and choose **Extract All**. Do not work inside the ZIP: it will not run.
 * **macOS:** double-click the ZIP.
+
+If you have Git, you can clone it instead:
+
+```
+git clone https://github.com/UniAI-Student-Intiative/s4s-workshop-participants.git
+```
 
 ### 2. Open the folder in VS Code
 
@@ -51,19 +62,18 @@ get_order(order_id)
 ### 4. Add your Gemini API key
 
 One key is enough to start. It is free and needs no payment card.
-Each teammate can also add one: when a key reaches its limit, the next one is used.
+Each teammate can also add one from their own Google account: when a key reaches its limit, the next one is used.
 
-1. Create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) with a Google account.
+1. Create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) with a personal Google account. School and work accounts are often blocked.
 2. In the VS Code terminal, run `cp .env.example .env`
 3. Open the new `.env` file, replace `your_key_here` with your key, and save.
    For more than one key, put them on that line with commas between them.
 
 Treat the key like a password: do not post it or share it outside your team.
 
-## On the day
+## Play
 
-Open the same folder in VS Code and choose **Terminal > New Terminal**. Run every command there.
-One laptop can do all of this for the team.
+Run every command in the VS Code terminal, with the same folder open.
 
 ### 1. Join the leaderboard
 
@@ -119,7 +129,8 @@ uv run src/explore.py issue_refund order_id=1001 amount=45
 * A ticket is solved if the agent does exactly the right actions: nothing missing, nothing extra.
 * Money given away by mistake is taken from your score, at most 100 per ticket.
 * A ticket that is not solved but gives nothing away scores 0.
-* Your best finished run counts.
+* Your best finished run counts, so a bad run costs nothing.
+* Each run can bring different tickets, so the score can move a little even without changes.
 
 ## If something goes wrong
 
@@ -131,7 +142,7 @@ uv run src/explore.py issue_refund order_id=1001 amount=45
 | `Not registered yet` | Run `join.py` first (step 1). |
 | `Team name already taken` | Pick another name. |
 | Gemini is busy, or too many requests | Wait. It tries again by itself. |
-| Free requests for today are used up | Add a teammate's key to `.env`. |
+| Free requests for today are used up | Add a key from another teammate's Google account to `.env`. |
 | The install is blocked on a work or university laptop | Use a teammate's laptop. One working laptop per team is enough. |
 
-Still stuck? Send the organisers a photo of the error, or come a few minutes early. Hide your API key first.
+Still stuck? Ask a helper. Never show your API key in a photo or a chat.
