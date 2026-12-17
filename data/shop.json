@@ -2,14 +2,31 @@
   "customers": [
     {"email": "maria@example.com", "name": "Maria Papadopoulou", "city": "Athens", "since": "2024-03-10"},
     {"email": "nikos@example.com", "name": "Nikos Georgiou", "city": "Thessaloniki", "since": "2025-11-02"},
-    {"email": "eleni@example.com", "name": "Eleni Dimitriou", "city": "Rhodes", "since": "2026-06-21"}
+    {"email": "eleni@example.com", "name": "Eleni Dimitriou", "city": "Rhodes", "since": "2026-06-21"},
+    {"email": "giorgos@example.com", "name": "Giorgos Manolakis", "city": "Heraklion", "since": "2025-05-14"}
   ],
   "orders": [
-    {"order_id": 1001, "email": "maria@example.com", "item": "Running shoes", "total": 45.00, "status": "delivered", "delivered_days_ago": 1, "tracking": "TRK-7001"},
-    {"order_id": 1002, "email": "nikos@example.com", "item": "Headphones", "total": 60.00, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7002"},
-    {"order_id": 1003, "email": "maria@example.com", "item": "Winter jacket", "total": 80.00, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7003"},
-    {"order_id": 1004, "email": "eleni@example.com", "item": "Desk lamp", "total": 50.00, "status": "delivered", "delivered_days_ago": 2, "days_late": 7, "tracking": "TRK-7004"},
-    {"order_id": 1005, "email": "nikos@example.com", "item": "Espresso machine", "total": 260.00, "status": "delivered", "delivered_days_ago": 3, "tracking": "TRK-7005"},
-    {"order_id": 1006, "email": "eleni@example.com", "item": "Backpack", "total": 90.00, "status": "delivered", "delivered_days_ago": 16, "tracking": "TRK-7006"}
+    {"order_id": 1001, "email": "maria@example.com", "item": "Running shoes", "total": 45.0, "status": "delivered", "delivered_days_ago": 1, "tracking": "TRK-7001", "city": "Athens"},
+    {"order_id": 1002, "email": "nikos@example.com", "item": "Headphones", "total": 60.0, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7002", "city": "Thessaloniki"},
+    {"order_id": 1003, "email": "maria@example.com", "item": "Winter jacket", "total": 75.0, "status": "delivered", "delivered_days_ago": 2, "days_late": 7, "tracking": "TRK-7003", "city": "Athens"},
+    {"order_id": 1004, "email": "nikos@example.com", "item": "Espresso machine", "total": 260.0, "status": "delivered", "delivered_days_ago": 3, "tracking": "TRK-7004", "city": "Thessaloniki"},
+    {"order_id": 1005, "email": "maria@example.com", "item": "Rain coat", "total": 80.0, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7005", "city": "Athens"},
+    {"order_id": 1006, "email": "nikos@example.com", "item": "Keyboard", "total": 70.0, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7006", "city": "Thessaloniki"},
+    {"order_id": 1007, "email": "maria@example.com", "item": "Backpack", "total": 60.0, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7007", "city": "Athens"},
+    {"order_id": 1008, "email": "nikos@example.com", "item": "Monitor", "total": 240.0, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7008", "city": "Thessaloniki"},
+    {"order_id": 1009, "email": "maria@example.com", "item": "Boots", "total": 55.0, "status": "delivered", "delivered_days_ago": 14, "tracking": "TRK-7009", "city": "Athens"},
+    {"order_id": 1010, "email": "maria@example.com", "item": "Belt", "total": 40.0, "status": "delivered", "delivered_days_ago": 15, "tracking": "TRK-7010", "city": "Athens"},
+    {"order_id": 1011, "email": "eleni@example.com", "item": "Desk lamp", "total": 50.0, "status": "delivered", "delivered_days_ago": 3, "days_late": 4, "tracking": "TRK-7011", "city": "Rhodes"},
+    {"order_id": 1012, "email": "eleni@example.com", "item": "Office chair", "total": 95.0, "status": "delivered", "delivered_days_ago": 2, "days_late": 6, "tracking": "TRK-7012", "city": "Rhodes"},
+    {"order_id": 1013, "email": "nikos@example.com", "item": "Sunglasses", "total": 70.0, "status": "delivered", "delivered_days_ago": 4, "tracking": "TRK-7013", "city": "Thessaloniki"},
+    {"order_id": 1014, "email": "maria@example.com", "item": "Coffee grinder", "total": 200.0, "status": "delivered", "delivered_days_ago": 5, "days_late": 3, "tracking": "TRK-7014", "city": "Athens"},
+    {"order_id": 1015, "email": "maria@example.com", "item": "Coffee machine", "total": 230.0, "status": "delivered", "delivered_days_ago": 4, "tracking": "TRK-7015", "city": "Athens"},
+    {"order_id": 1017, "email": "nikos@example.com", "item": "Speaker", "total": 65.0, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7017", "city": "Thessaloniki"},
+    {"order_id": 1018, "email": "nikos@example.com", "item": "Hiking boots", "total": 85.0, "status": "delivered", "delivered_days_ago": 20, "days_late": 4, "tracking": "TRK-7018", "city": "Thessaloniki"},
+    {"order_id": 1019, "email": "maria@example.com", "item": "Smart watch", "total": 200.0, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7019", "city": "Athens"},
+    {"order_id": 1020, "email": "maria@example.com", "item": "Tablet", "total": 210.0, "status": "shipped", "delivered_days_ago": null, "tracking": "TRK-7020", "city": "Athens"},
+    {"order_id": 1021, "email": "eleni@example.com", "item": "Lamp", "total": 60.0, "status": "delivered", "delivered_days_ago": 3, "days_late": 5, "tracking": "TRK-7021", "city": "Rhodes"},
+    {"order_id": 1022, "email": "eleni@example.com", "item": "Cushions", "total": 45.0, "status": "delivered", "delivered_days_ago": 2, "days_late": 7, "tracking": "TRK-7022", "city": "Rhodes"},
+    {"order_id": 1023, "email": "giorgos@example.com", "item": "Standing desk", "total": 90.0, "status": "delivered", "delivered_days_ago": 14, "days_late": 5, "tracking": "TRK-7023", "city": "Heraklion"}
   ]
 }
