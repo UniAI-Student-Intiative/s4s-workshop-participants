@@ -2,7 +2,7 @@
 
 ## The workshop
 
-An 80 minute hands-on workshop about MCP servers for university students, technical and non-technical, in teams of 2 or 3.
+An 80 minute hands-on workshop about MCP servers for university students, technical and non-technical, in teams of 3.
 
 Teams get an AI agent that uses two MCP servers: one custom server we write, and one existing server (the official fetch server). The agent needs both to do its job. The custom server starts with weak tool descriptions and no rules, so the agent makes costly mistakes. Teams improve the server (descriptions, error messages, rules in plain sentences) and run their agent to see their score go up.
 
