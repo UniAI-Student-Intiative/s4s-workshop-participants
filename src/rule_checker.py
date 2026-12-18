@@ -152,7 +152,7 @@ def ask_gemini(rules: list[str], tool: str, order: dict, args: dict) -> list[Rul
     """Ask Gemini for its verdict on every rule."""
     numbered_rules = "\n".join(f"{number}. {rule}" for number, rule in enumerate(rules, start=1))
     question = (
-        f"Rules:\n{numbered_rules}\n\n"
+        f"Rules for {tool} (every rule in this list applies only to {tool}):\n{numbered_rules}\n\n"
         f"Order:\n{json.dumps(order, ensure_ascii=False)}\n\n"
         f"Action:\n{json.dumps({'tool': tool, 'args': args}, ensure_ascii=False)}"
     )
