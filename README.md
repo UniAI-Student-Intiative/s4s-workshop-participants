@@ -154,6 +154,8 @@ uv run src/explore.py issue_refund order_id=1001 amount=45
 | `Cannot reach the host server`, or `certificate verify failed` | Check your internet, or try another network or a phone hotspot. Then tell the organisers. |
 | `Not registered yet` | Run `join.py` first (step 1). |
 | `Team name already taken` | Pick another name. |
+| `Registration is closed` | Wait until the organisers open it, then run `join.py` again. |
+| `The game has not started yet` | Wait until the organisers start the timer, then run `play.py` again. |
 | Gemini is busy, or too many requests | Wait. It tries again by itself. |
 | Free requests for today are used up | Add a key from another teammate's Google account to `.env`. |
 | The install is blocked on a work or university laptop | Use a teammate's laptop. One working laptop per team is enough. |
