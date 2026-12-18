@@ -945,11 +945,6 @@ dependencies = [
     { name = "pyyaml" },
 ]
 
-[package.dev-dependencies]
-dev = [
-    { name = "pyyaml" },
-]
-
 [package.metadata]
 requires-dist = [
     { name = "google-genai", specifier = ">=3.9.0" },
@@ -958,9 +953,6 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "pyyaml", specifier = ">=6.0.4" },
 ]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pyyaml", specifier = ">=6.0.4" }]
 
 [[package]]
 name = "sniffio"

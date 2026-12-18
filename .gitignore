@@ -3,11 +3,10 @@ __pycache__/
 .venv/
 
 # Workshop runtime files (never commit)
-bin/
-.team
 .team_token.json
-opencode.json
-*.db
-!shop_seed.db
 audit.log
 .env
+
+# A clone of another repo, only on an organiser's laptop
+.assets/
+.claude/
